@@ -1,0 +1,329 @@
+:root {
+  --bg-color: #050505;
+  --text-color: #e0e0e0;
+  --text-highlight: #ffffff;
+  --accent-blue: #2a3b4c;
+  --accent-orange: #4c322a;
+  --font-content: 'Manjari', sans-serif;
+  --font-heading: 'Noto Serif Malayalam', serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  font-family: var(--font-content);
+  overflow-x: hidden;
+  line-height: 1.9;
+}
+
+#app {
+  position: relative;
+  min-height: 100vh;
+}
+
+/* Canvas and effects layer */
+#bg-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  background: black;
+}
+
+#bokeh-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1s ease-in-out;
+}
+
+#bokeh-canvas.active {
+  opacity: 1;
+}
+
+#spotlight {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1s ease-in-out;
+  background: radial-gradient(circle at 50% 50%, transparent 0%, transparent 20%, rgba(0, 0, 0, 0.95) 60%);
+}
+
+#spotlight.active {
+  opacity: 1;
+}
+
+#vignette {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  background: radial-gradient(circle, transparent 30%, rgba(0, 0, 0, 0.7) 100%);
+  z-index: 4;
+  transition: all 1s ease-in-out;
+}
+
+#vignette.intense {
+  background: radial-gradient(circle, transparent 20%, rgba(0, 0, 0, 0.9) 85%);
+}
+
+/* Fog overlay */
+#fog {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 5;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(180deg,
+      rgba(100, 100, 120, 0.1) 0%,
+      rgba(100, 100, 120, 0.05) 50%,
+      rgba(100, 100, 120, 0.1) 100%);
+  animation: fogMove 20s ease-in-out infinite;
+  transition: opacity 1s ease-in-out;
+}
+
+#fog.active {
+  opacity: 1;
+}
+
+@keyframes fogMove {
+
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+
+  50% {
+    transform: translateY(-20px) scale(1.05);
+  }
+}
+
+.story-container {
+  position: relative;
+  z-index: 10;
+  padding-bottom: 50vh;
+}
+
+.scene {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  opacity: 0.2;
+  transition: opacity 1.2s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transform: translateY(40px) scale(0.95);
+}
+
+.scene.active {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.content {
+  max-width: 700px;
+  background: linear-gradient(135deg, rgba(10, 10, 15, 0.85) 0%, rgba(5, 5, 10, 0.95) 100%);
+  padding: 3rem 3.5rem;
+  border-radius: 12px;
+  backdrop-filter: blur(12px);
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.4),
+    0 0 100px rgba(0, 0, 0, 0.2),
+    inset 0 0 80px rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  position: relative;
+  overflow: hidden;
+}
+
+.content::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg,
+      transparent 0%,
+      rgba(174, 194, 224, 0.5) 50%,
+      transparent 100%);
+  opacity: 0.3;
+}
+
+p {
+  font-size: 1.35rem;
+  margin-bottom: 2rem;
+  text-align: justify;
+  line-height: 2;
+  color: rgba(224, 224, 224, 0.9);
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  animation: fadeInText 1s ease-out forwards;
+  letter-spacing: 0.3px;
+}
+
+@keyframes fadeInText {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Stagger the paragraph animations */
+.scene.active p:nth-child(1) {
+  animation-delay: 0.2s;
+}
+
+.scene.active p:nth-child(2) {
+  animation-delay: 0.4s;
+}
+
+.scene.active p:nth-child(3) {
+  animation-delay: 0.6s;
+}
+
+.scene.active p:nth-child(4) {
+  animation-delay: 0.8s;
+}
+
+.scene.active p:nth-child(5) {
+  animation-delay: 1s;
+}
+
+.scene.active p:nth-child(6) {
+  animation-delay: 1.2s;
+}
+
+.final-question {
+  font-weight: 700;
+  font-size: 2rem;
+  text-align: center;
+  color: #ff6b6b;
+  margin-top: 3rem;
+  text-shadow:
+    0 0 20px rgba(255, 107, 107, 0.6),
+    0 0 40px rgba(255, 107, 107, 0.3),
+    0 4px 8px rgba(0, 0, 0, 0.8);
+  animation: pulse 3s ease-in-out infinite;
+  letter-spacing: 1px;
+}
+
+@keyframes pulse {
+
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 0.85;
+    transform: scale(1.02);
+  }
+}
+
+/* Scene-specific styling */
+[data-scene="rain-window"] .content {
+  background: linear-gradient(135deg, rgba(26, 31, 46, 0.9) 0%, rgba(10, 10, 18, 0.95) 100%);
+  border-color: rgba(174, 194, 224, 0.15);
+}
+
+[data-scene="tension"] .content {
+  background: linear-gradient(135deg, rgba(46, 10, 10, 0.85) 0%, rgba(20, 5, 5, 0.95) 100%);
+  border-color: rgba(255, 100, 100, 0.2);
+  animation: shake 0.3s ease-in-out infinite;
+}
+
+@keyframes shake {
+
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+
+  25% {
+    transform: translateX(-1px) translateY(1px);
+  }
+
+  75% {
+    transform: translateX(1px) translateY(-1px);
+  }
+}
+
+[data-scene="paper"] .content {
+  background: linear-gradient(135deg, rgba(51, 51, 51, 0.95) 0%, rgba(20, 20, 20, 0.98) 100%);
+  box-shadow:
+    0 8px 32px rgba(255, 255, 255, 0.1),
+    0 0 100px rgba(255, 255, 255, 0.05),
+    inset 0 0 80px rgba(255, 255, 255, 0.05);
+}
+
+[data-scene="solitude"] .content {
+  background: linear-gradient(135deg, rgba(0, 0, 26, 0.9) 0%, rgba(0, 0, 10, 0.95) 100%);
+  border-color: rgba(100, 150, 255, 0.2);
+}
+
+.spacer {
+  height: 50vh;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: #000;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #333 0%, #555 100%);
+  border-radius: 5px;
+  border: 2px solid #000;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #555 0%, #777 100%);
+}
+
+/* Mobile adjustments */
+@media (max-width: 768px) {
+  .content {
+    padding: 2rem;
+  }
+
+  p {
+    font-size: 1.15rem;
+  }
+
+  .final-question {
+    font-size: 1.5rem;
+  }
+}
